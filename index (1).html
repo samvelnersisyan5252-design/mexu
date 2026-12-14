@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Մեղվափեթակի Գաղտնիքները</title>
+<style>
+  :root {
+    --bg-main: #130c05;
+    --bg-card: #1f140a;
+    --bg-soft: #2a1b0e;
+    --gold: #f5b727;
+    --gold-hi: #ffe066;
+    --amber: #d97706;
+    --text: #fdf6e7;
+    --muted: #c2ae91;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --bad: #ef4444;
+    --line: rgba(245, 183, 39, 0.28);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    min-height: 100dvh;
+    background: radial-gradient(circle at top, #2c1a09 0%, var(--bg-main) 80%);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  .app {
+    width: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(10px, 2vw, 20px);
+    gap: clamp(10px, 1.5vw, 16px);
+  }
+
+  .start-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: radial-gradient(circle at center, #331e0b 0%, #100903 85%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    gap: 22px;
+  }
+
+  .start-screen.hidden {
+    display: none;
+  }
+
+  .start-badge {
+    font-size: clamp(3.4rem, 7vw, 5rem);
+    filter: drop-shadow(0 0 24px rgba(245, 183, 39, 0.45));
+    animation: floatBee 3s ease-in-out infinite;
+  }
+
+  @keyframes floatBee {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .start-title {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 800;
+    color: var(--gold-hi);
+    letter-spacing: 0.5px;
+  }
+
+  .start-sub {
+    max-width: 560px;
+    font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .start-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 6px;
+  }
+
+  .cutscene-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(10, 6, 2, 0.96);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .cutscene-overlay.visible {
+    display: flex;
+  }
+
+  .cutscene-card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: clamp(20px, 4vw, 34px);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+  }
+
+  .cutscene-emoji {
+    font-size: 3.6rem;
+  }
+
+  .cutscene-step {
+    font-size: 0.82rem;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
+
+  .cutscene-text {
+    font-size: clamp(1rem, 1.8vw, 1.15rem);
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .topbar {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .hud-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill {
+    background: rgba(245, 183, 39, 0.12);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: clamp(0.82rem, 1.2vw, 0.94rem);
+    font-weight: 700;
+    color: var(--gold-hi);
+    white-space: nowrap;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  button:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), var(--amber));
+    color: #190f04;
+    padding: 10px 18px;
+    font-size: 0.95rem;
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--gold-hi);
+    padding: 8px 14px;
+    font-size: 0.88rem;
+  }
+
+  .btn-outline.active {
+    background: rgba(245, 183, 39, 0.22);
+    border-color: var(--gold-hi);
+  }
+
+  .main-view {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: clamp(14px, 2vw, 22px);
+    gap: 16px;
+  }
+
+  .view-panel {
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .view-panel.active {
+    display: flex;
+  }
+
+  .quest-layout {
+    display: grid;
+    grid-template-columns: minmax(240px, 310px) 1fr;
+    gap: 16px;
+    flex: 1;
+  }
+
+  @media (max-width: 780px) {
+    .quest-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .bee-box {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .bee-face {
+    font-size: 3.2rem;
+    transition: transform 0.2s ease;
+  }
+
+  .anger-bar {
+    width: 100%;
+    height: 12px;
+    background: rgba(0,0,0,0.5);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+
+  .anger-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f59e0b, #ef4444);
+    transition: width 0.25s ease;
+  }
+
+  .question-box {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: clamp(16px, 2.5vw, 24px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .q-meta {
+    font-size: 0.85rem;
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .q-title {
+    font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+    line-height: 1.5;
+    font-weight: 700;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+
+  .opt-btn {
+    background: #170e06;
+    border: 1px solid var(--line);
+    color: var(--text);
+    padding: 13px 15px;
+    text-align: left;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: rgba(245, 183, 39, 0.16);
+    border-color: var(--gold-hi);
+  }
+
+  .hive-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .fill-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .workers-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(245, 183, 39, 0.08);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .honeycomb-50 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+    gap: 8px;
+    flex: 1;
+    align-content: start;
+  }
+
+  .cell {
+    aspect-ratio: 1 / 1.06;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    background: #2b1c0e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.12s ease, filter 0.15s ease;
+    text-align: center;
+    padding: 4px;
+  }
+
+  .cell:hover {
+    transform: scale(1.06);
+    filter: brightness(1.15);
+  }
+
+  .cell.empty {
+    background: linear-gradient(145deg, #332110, #211408);
+    color: var(--muted);
+  }
+
+  .cell.half-broken {
+    background: linear-gradient(145deg, #5c3a14, #38210a);
+    color: #fcd34d;
+  }
+
+  .cell.broken {
+    background: linear-gradient(145deg, #5e1d1d, #330e0e);
+    color: #fca5a5;
+  }
+
+  .cell.full {
+    background: linear-gradient(145deg, #f59e0b, #b45309);
+    color: #1a0f02;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .status-banner {
+    font-size: 0.92rem;
+    font-weight: 700;
+    min-height: 22px;
+    color: var(--gold-hi);
+  }
+</style>
+</head>
+<body>
+
+<div class="start-screen" id="startScreen">
+  <div class="start-badge">🐝</div>
+  <div class="start-title">Մեղվափեթակի Գաղտնիքները</div>
+  <div class="start-sub">
+    Պատասխանիր պատահական հարցերին, հավաքիր մեղրի կաթիլներ, վերականգնիր վնասված բջիջները և վարձիր փոքրիկ աշխատավոր մեղուներ։
+  </div>
+  <div class="start-actions">
+    <button type="button" class="btn-gold" id="playBtn" style="font-size: 1.1rem; padding: 14px 32px;">▶ Սկսել խաղը</button>
+    <button type="button" class="btn-outline" id="watchIntroBtn">🎬 Փեթակի պատմությունը</button>
+  </div>
+</div>
+
+<div class="cutscene-overlay" id="cutsceneOverlay">
+  <div class="cutscene-card">
+    <div class="cutscene-step" id="cutStep">Տեսարան 1 / 3</div>
+    <div class="cutscene-emoji" id="cutEmoji">🌲🏚️</div>
+    <div class="cutscene-text" id="cutText"></div>
+    <div style="display: flex; justify-content: center; gap: 10px; margin-top: 6px;">
+      <button type="button" class="btn-outline" id="skipCutBtn">Բաց թողնել</button>
+      <button type="button" class="btn-gold" id="nextCutBtn">Առաջ →</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="hud-stats">
+      <span class="pill" id="honeyPill">🍯 Մեղր՝ 0 կաթիլ</span>
+      <span class="pill" id="cellsPill">⬡ Լցված՝ 0 / 50</span>
+      <span class="pill" id="beesPill">🐝 Մեղուներ՝ 0 / 5</span>
+    </div>
+    <div class="tabs">
+      <button type="button" class="btn-outline active" id="tabQuestBtn">❓ Մեղրի հայթայթում</button>
+      <button type="button" class="btn-outline" id="tabHiveBtn">⬡ Փեթակ (50 բջիջ)</button>
+    </div>
+  </header>
+
+  <main class="main-view">
+    <section class="view-panel active" id="panelQuest">
+      <div class="quest-layout">
+        <div class="bee-box">
+          <div class="bee-face" id="beeFace">🐝</div>
+          <div style="width: 100%;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 4px;">
+              <span>Պահապան մեղվի բարկությունը</span>
+              <span id="angerPct">0%</span>
+            </div>
+            <div class="anger-bar"><div class="anger-fill" id="angerFill"></div></div>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--muted); line-height: 1.45;" id="beeHint">
+            Ճիշտ պատասխանը կուտակում է մեղր 5 հարցի ավարտին։ 2 անընդմեջ սխալը փակում է փուլը առանց մեղրի, և հաջորդ փորձը հասանելի է 1 րոպե անց։
+          </div>
+          <button type="button" class="btn-outline" id="calmBeeBtn" style="width: 100%;">🍯 Հանգստացնել (-30% բարկություն՝ 3 🍯)</button>
+        </div>
+
+        <div class="question-box">
+          <div>
+            <div class="q-meta" id="qMeta">Պատահական հարց</div>
+            <div class="q-title" id="qTitle" style="margin-top: 8px;"></div>
+          </div>
+          <div class="options" id="qOptions"></div>
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
+            <div class="status-banner" id="qFeedback"></div>
+            <button type="button" class="btn-gold" id="nextQBtn">Հաջորդ հարցը →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view-panel" id="panelHive">
+      <div class="workers-bar">
+        <div>
+          <div style="font-weight: 800; color: var(--gold-hi); font-size: 0.95rem;" id="workerTitle">
+            🐝 Փոքրիկ աշխատավոր մեղուներ՝ 0 / 5
+          </div>
+          <div style="font-size: 0.83rem; color: var(--muted); margin-top: 2px;" id="workerDesc">
+            Յուրաքանչյուր մեղու բերում է 1 կաթիլ մեղր յուրաքանչյուր 120 վրկ-ում։ Արագացումը հասցնում է մինչև 1 կաթիլ 30 վրկ-ում։
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button type="button" class="btn-gold" id="hireBeeBtn">+ Վարձել մեղու (5 🍯)</button>
+          <button type="button" class="btn-outline" id="upgradeBeeBtn">⚡ Արագացնել (8 🍯)</button>
+        </div>
+      </div>
+
+      <div class="hive-controls">
+        <div class="fill-buttons">
+          <button type="button" class="btn-gold" id="fill1Btn">Լցնել 1 բջիջ</button>
+          <button type="button" class="btn-gold" id="fill5Btn">Լցնել 5 բջիջ</button>
+          <button type="button" class="btn-gold" id="fill10Btn">Լցնել 10 բջիջ</button>
+          <button type="button" class="btn-outline" id="fillMaxBtn">Լցնել մաքսիմում</button>
+        </div>
+        <div class="legend">
+          <span>⬡ Դատարկ՝ 1 🍯</span>
+          <span>🩹 Կիսաքանդ՝ 4 🍯</span>
+          <span>💔 Քանդված՝ 7 🍯</span>
+        </div>
+      </div>
+
+      <div class="status-banner" id="hiveMsg">Սեղմիր բջջի վրա կամ օգտվիր զանգվածային լցման կոճակներից։</div>
+
+      <div class="honeycomb-50" id="grid50"></div>
+
+      <div style="display: flex; justify-content: flex-end;">
+        <button type="button" class="btn-outline" id="resetGameBtn" style="font-size: 0.78rem; opacity: 0.75;">Զրոյացնել առաջընթացը</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const SAVE_KEY = 'meghvapetak_arm_50_v2';
+  const COOLDOWN_KEY = 'meghvapetak_arm_cooldown_until';
+  const COOLDOWN_MS = 60 * 1000;
+  const ROUND_LENGTH = 5;
+  const MAX_CONSECUTIVE_ERRORS = 2;
+
+  const CUTSCENE = [
+    {
+      emoji: '🌲🏚️',
+      text: 'Հին անտառի խորքում հայտնաբերում ես լքված փայտե փեթակ։ Ներսում լռություն է, իսկ բոլոր 50 բջիջները դատարկ են...'
+    },
+    {
+      emoji: '💔🩹',
+      text: 'Բջիջների մի մասը վնասվել է․ դրանցից 5-ը խիստ քանդված են (վերականգնելու համար պահանջվում է 7 կաթիլ մեղր), իսկ 6-ը՝ կիսաքանդ (4 կաթիլ)։'
+    },
+    {
+      emoji: '🐝🍯',
+      text: 'Պատասխանիր 5 պատահական հարցից բաղկացած փուլերին, ստացիր մեղր, վերականգնիր բջիջները և վարձիր մինչև 5 փոքրիկ աշխատավոր մեղու։'
+    }
+  ];
+
+  // 75 հարց՝ կենսաբանություն, մեղվաբուծություն, երկրաչափություն, համամասնություններ, շարժում և տրամաբանություն
+  const QUESTIONS = [
+    { q: 'Քանի՞ աչք ունի մեղրատու մեղուն։', opts: ['5 աչք (2 խոշոր բարդ և 3 փոքր պարզ)', '2 աչք գլխի կողքերին', '4 աչք երկու շարքով', '6 աչք'], a: 0, reward: 2 },
+    { q: 'Ինչպե՞ս է մեղուն հաղորդում մյուսներին ծաղիկների ուղղությունն ու հեռավորությունը։', opts: ['Հատուկ «տատանողական պարով»', 'Բարձր բզզոցով', 'Փոխելով փորիկի գույնը', 'Թաթիկների թակոցով'], a: 0, reward: 2 },
+    { q: 'Ո՞ր գույնը մեղուները գրեթե չեն տարբերակում։', opts: ['Կարմիրը', 'Կապույտը', 'Դեղինը', 'Ուլտրամանուշակագույնը'], a: 0, reward: 2 },
+    { q: 'Մոտավորապես քանի՞ թևաթափ է անում մեղուն 1 վայրկյանում թռիչքի ժամանակ։', opts: ['Մոտ 200–230 թևաթափ', 'Մոտ 20–30 թևաթափ', 'Մոտ 60 թևաթափ', 'Ավելի քան 1000 թևաթափ'], a: 0, reward: 2 },
+    { q: 'Ինչքա՞ն մեղր է արտադրում մեկ աշխատավոր մեղուն իր ողջ կյանքի ընթացքում։', opts: ['Մոտ 1/12 թեյի գդալ', 'Ամբողջ թեյի գդալ', 'Մեկ ճաշի գդալ', 'Մոտ 100 գրամ'], a: 0, reward: 2 },
+    { q: 'Ինչո՞ւ են մեղուները կառուցում կանոնավոր վեցանկյուն բջիջներ։', opts: ['Ծածկում են հարթությունն առանց բացերի՝ քիչ մոմ ծախսելով', 'Վեցանկյունն ամենահեշտն է ծեփել', 'Մեղուները հաշվում են միայն մինչև վեցը', 'Կլոր բջիջներում մեղրը թթվում է'], a: 0, reward: 3 },
+    { q: 'Ինչի՞ է հավասար կանոնավոր վեցանկյան յուրաքանչյուր ներքին անկյունը։', opts: ['120°', '108°', '90°', '135°'], a: 0, reward: 2 },
+    { q: 'Քանի՞ համաչափության առանցք ունի կանոնավոր վեցանկյունը։', opts: ['6 առանցք', '3 առանցք', '4 առանցք', '12 առանցք'], a: 0, reward: 2 },
+    { q: 'Քանի՞ մեղու է պետք 3 թեյի գդալ մեղր ստանալու համար, եթե 1 մեղուն տալիս է 1/12 գդալ։', opts: ['36 մեղու', '24 մեղու', '12 մեղու', '48 մեղու'], a: 0, reward: 3 },
+    { q: 'Մեղուն 1 վայրկյանում անում է 220 թևաթափ։ Քանի՞ թևաթափ կանի 2 րոպեում։', opts: ['26 400', '13 200', '4 400', '22 000'], a: 0, reward: 3 },
+    { q: 'Մեղուն թռչում է 24 կմ/ժ արագությամբ։ Ի՞նչ ճանապարհ կանցնի 15 րոպեում։', opts: ['6 կմ', '4 կմ', '8 կմ', '12 կմ'], a: 0, reward: 3 },
+    { q: '40 կգ նեկտարը պարունակում է 70% ջուր։ Քանի՞ կգ չոր նյութ կա դրանում։', opts: ['12 կգ', '28 կգ', '10 կգ', '14 կգ'], a: 0, reward: 3 },
+    { q: 'Առաջին ընտանիքը նեկտարը հավաքում է 10 օրում, երկրորդը՝ 15 օրում։ Աշխատանքի ո՞ր մասը կանեն միասին 1 օրում։', opts: ['1/6 մասը', '1/5 մասը', '1/12 մասը', '2/25 մասը'], a: 0, reward: 4 },
+    { q: 'Մեղվի սեփական արագությունը 10 կմ/ժ է, քամունը՝ 2 կմ/ժ։ Քանի՞ ժամում կանցնի 6 կմ հեռավորությունը քամու ուղղությամբ։', opts: ['0.5 ժամ (30 րոպե)', '0.6 ժամ', '0.75 ժամ', '1 ժամ'], a: 0, reward: 3 },
+    { q: 'Հավասար պարագծով եռանկյան, քառակուսու և կանոնավոր վեցանկյան մեջ ո՞րն ունի ամենամեծ մակերեսը։', opts: ['Կանոնավոր վեցանկյունը', 'Քառակուսին', 'Եռանկյունը', 'Բոլորի մակերեսները հավասար են'], a: 0, reward: 3 },
+    { q: 'Ո՞վ է մեղվաընտանիքի հիմնական ձվադրող անհատը։', opts: ['Մայր մեղուն (թագուհին)', 'Աշխատավոր մեղուն', 'Բոռը', 'Թրթուրը'], a: 0, reward: 2 },
+    { q: 'Ո՞վքեր են մեղվաընտանիքի արու առանձնյակները։', opts: ['Բոռերը', 'Աշխատավոր մեղուները', 'Մայր մեղուները', 'Պահակ մեղուները'], a: 0, reward: 2 },
+    { q: 'Ի՞նչ գործառույթ ունեն աշխատավոր մեղուները փեթակում։', opts: ['Հավաքում են նեկտար ու ծաղկափոշի, խնամում սերունդը և պահպանում փեթակը', 'Միայն ձվադրում են', 'Միայն քնում են ձմռանը', 'Չեն մասնակցում փեթակի կյանքին'], a: 0, reward: 2 },
+    { q: 'Ի՞նչն է կոչվում պրոպոլիս (մեղվասոսինձ)։', opts: ['Բույսերից հավաքված խեժային նյութ՝ ճեղքերը փակելու և ախտահանելու համար', 'Հեղուկ մեղրի տեսակ', 'Մեղվի թույնը', 'Ծաղկափոշու հատիկները'], a: 0, reward: 3 },
+    { q: 'Ի՞նչ ջերմաստիճան են պահպանում մեղուները որդերի զարգացման հատվածում։', opts: ['Մոտ 34–35 °C', 'Մոտ 10 °C', 'Մոտ 50 °C', 'Մոտ 0 °C'], a: 0, reward: 3 },
+    { q: 'Ինչպե՞ս են մեղուները փոխում իրենց մարմնի ջերմաստիճանը ցրտին։', opts: ['Թևերի մկանների թրթռմամբ և կիպ խմբվելով', 'Հեռանում են անտառից', 'Փակում են աչքերը', 'Թափում են մոմը'], a: 0, reward: 3 },
+    { q: 'Ի՞նչ է ծաղկափոշին մեղվի համար։', opts: ['Սպիտակուցի և վիտամինների հիմնական աղբյուրը', 'Միայն ջուր', 'Մոմի փոխարինիչ', 'Քարացած խեժ'], a: 0, reward: 2 },
+    { q: 'Ինչի՞ց է արտադրվում մեղրը։', opts: ['Ծաղիկների նեկտարից՝ մեղուների վերամշակմամբ', 'Միայն մոմից', 'Անձրևաջրից', 'Ծառի կեղևից'], a: 0, reward: 2 },
+    { q: 'Ո՞ր գեղձերից է արտադրվում մեղրամոմը։', opts: ['Աշխատավոր մեղվի փորիկի մոմային գեղձերից', 'Բոռի աչքերից', 'Մայր մեղվի բեղիկներից', 'Թևերի հիմքից'], a: 0, reward: 3 },
+    { q: 'Քանի՞ կողմ ունի կանոնավոր վեցանկյունը։', opts: ['6 կողմ', '5 կողմ', '7 կողմ', '8 կողմ'], a: 0, reward: 2 },
+    { q: 'Քանի՞ գագաթ ունի վեցանկյուն բջիջը։', opts: ['6 գագաթ', '4 գագաթ', '8 գագաթ', '9 գագաթ'], a: 0, reward: 2 },
+    { q: 'Ինչի՞ է հավասար կանոնավոր վեցանկյունների բոլոր ներքին անկյունների գումարը։', opts: ['720°', '540°', '360°', '900°'], a: 0, reward: 3 },
+    { q: 'Եթե կանոնավոր վեցանկյան կողմը 4 սմ է, ո՞րն է նրա պարագիծը։', opts: ['24 սմ', '16 սմ', '20 սմ', '28 սմ'], a: 0, reward: 2 },
+    { q: 'Եթե կանոնավոր վեցանկյան պարագիծը 30 սմ է, ո՞րն է նրա մեկ կողմի երկարությունը։', opts: ['5 սմ', '6 սմ', '10 սմ', '3 սմ'], a: 0, reward: 2 },
+    { q: 'Քանի՞ անկյունագիծ կարելի է տանել վեցանկյան մեկ գագաթից։', opts: ['3 անկյունագիծ', '2 անկյունագիծ', '4 անկյունագիծ', '6 անկյունագիծ'], a: 0, reward: 3 },
+    { q: 'Ընդամենը քանի՞ անկյունագիծ ունի վեցանկյունը։', opts: ['9 անկյունագիծ', '6 անկյունագիծ', '12 անկյունագիծ', '15 անկյունագիծ'], a: 0, reward: 3 },
+    { q: 'Քանի՞ հավասարակողմ եռանկյան կարելի է տրոհել կանոնավոր վեցանկյունը կենտրոնից տարված հատվածներով։', opts: ['6 եռանկյան', '4 եռանկյան', '3 եռանկյան', '8 եռանկյան'], a: 0, reward: 3 },
+    { q: 'Փեթակում կա 50 բջիջ, որոնցից 18-ը լցված են։ Քանի՞ բջիջ է դեռ դատարկ կամ վնասված։', opts: ['32 բջիջ', '28 բջիջ', '38 բջիջ', '22 բջիջ'], a: 0, reward: 2 },
+    { q: 'Եթե 1 բջիջը պահանջում է 1 կաթիլ մեղր, իսկ քանդվածը՝ 7 կաթիլ, քանի՞ կաթիլ է պետք 2 դատարկ և 1 քանդված բջջի համար։', opts: ['9 կաթիլ', '8 կաթիլ', '10 կաթիլ', '7 կաթիլ'], a: 0, reward: 3 },
+    { q: 'Կիսաքանդ բջիջը պահանջում է 4 կաթիլ մեղր։ Քանի՞ կաթիլ է պետք 3 այդպիսի բջիջ վերականգնելու համար։', opts: ['12 կաթիլ', '7 կաթիլ', '15 կաթիլ', '9 կաթիլ'], a: 0, reward: 3 },
+    { q: 'Մեղուն հավաքել է 120 գ մեղր և այն հավասար բաժանել 6 բջիջների միջև։ Քանի՞ գրամ մեղր կա յուրաքանչյուր բջջում։', opts: ['20 գ', '15 գ', '24 գ', '30 գ'], a: 0, reward: 2 },
+    { q: 'Մեկ ժամում 3 մեղու հավաքում է 18 միավոր նեկտար։ Քանի՞ միավոր կհավաքի 1 մեղուն նույն ժամանակում։', opts: ['6 միավոր', '9 միավոր', '3 միավոր', '12 միավոր'], a: 0, reward: 2 },
+    { q: 'Եթե 5 աշխատավոր մեղուներից յուրաքանչյուրը բերում է 1 կաթիլ մեղր 30 վայրկյանում, քանի՞ կաթիլ կբերեն բոլորը միասին 1 րոպեում։', opts: ['10 կաթիլ', '5 կաթիլ', '15 կաթիլ', '8 կաթիլ'], a: 0, reward: 3 },
+    { q: 'Մեկ մեղուն բերում է 1 կաթիլ մեղր 2 րոպեում (120 վրկ)։ Քանի՞ կաթիլ կբերի 10 րոպեում։', opts: ['5 կաթիլ', '2 կաթիլ', '10 կաթիլ', '20 կաթիլ'], a: 0, reward: 3 },
+    { q: 'Եթե մեղուն արագացվել է մինչև 1 կաթիլ 30 վայրկյանում, քանի՞ կաթիլ կբերի 3 րոպեում։', opts: ['6 կաթիլ', '3 կաթիլ', '9 կաթիլ', '4 կաթիլ'], a: 0, reward: 3 },
+    { q: 'Նեկտարում ջրի բաժինը 80% է, չոր նյութինը՝ 20%։ Ո՞րն է ջրի և չոր նյութի հարաբերությունը։', opts: ['4 : 1', '1 : 4', '2 : 1', '3 : 1'], a: 0, reward: 3 },
+    { q: 'Փեթակում կար 36 մեղու, որոնց 1/4-ը մեկնեց դաշտ։ Քանի՞ մեղու մեկնեց։', opts: ['9 մեղու', '12 մեղու', '6 մեղու', '8 մեղու'], a: 0, reward: 2 },
+    { q: 'Եթե 4 մեղու շրջանակը կառուցում են 6 օրում, քանի՞ օրում կկառուցեն 8 նման մեղուներ (հավասար արտադրողականությամբ)։', opts: ['3 օրում', '12 օրում', '6 օրում', '4 օրում'], a: 0, reward: 3 },
+    { q: 'Մեղուն թռչում է 18 կմ/ժ արագությամբ։ Քանի՞ մետր կանցնի 1 րոպեում։', opts: ['300 մ', '180 մ', '600 մ', '250 մ'], a: 0, reward: 3 },
+    { q: 'Մեղուն 3 ժամում թռել է 54 կմ։ Ո՞րն է նրա միջին արագությունը։', opts: ['18 կմ/ժ', '16 կմ/ժ', '20 կմ/ժ', '24 կմ/ժ'], a: 0, reward: 2 },
+    { q: 'Հակառակ քամու դեմ մեղվի արագությունը 8 կմ/ժ է, իսկ քամու արագությունը՝ 3 կմ/ժ։ Ո՞րն է նրա սեփական արագությունը։', opts: ['11 կմ/ժ', '5 կմ/ժ', '14 կմ/ժ', '9 կմ/ժ'], a: 0, reward: 3 },
+    { q: 'Քամու ուղղությամբ մեղվի արագությունը 15 կմ/ժ է, սեփականը՝ 12 կմ/ժ։ Ո՞րն է քամու արագությունը։', opts: ['3 կմ/ժ', '27 կմ/ժ', '6 կմ/ժ', '4 կմ/ժ'], a: 0, reward: 2 },
+    { q: 'Երկու մեղու միաժամանակ թռչում են հակառակ ուղղություններով՝ 14 կմ/ժ և 16 կմ/ժ արագություններով։ Որքա՞ն կլինի նրանց միջև հեռավորությունը 2 ժամ անց։', opts: ['60 կմ', '30 կմ', '45 կմ', '50 կմ'], a: 0, reward: 4 },
+    { q: 'Մեղուն ճանապարհի առաջին կեսը թռել է 12 կմ/ժ արագությամբ, երկրորդ կեսը՝ 24 կմ/ժ։ Ո՞րն է միջին արագությունը ամբողջ ճանապարհին։', opts: ['16 կմ/ժ', '18 կմ/ժ', '15 կմ/ժ', '20 կմ/ժ'], a: 0, reward: 4 },
+    { q: 'Մեղրահացի մի երեսում կա 25 բջիջ, մյուս երեսում՝ նույնքան։ Քանի՞ բջիջ կա երկու երեսներում միասին։', opts: ['50 բջիջ', '25 բջիջ', '75 բջիջ', '100 բջիջ'], a: 0, reward: 2 },
+    { q: 'Եթե մեկ օրում փեթակը լցնում է 5 բջիջ, քանի՞ օրում կլցնի 45 բջիջ։', opts: ['9 օրում', '8 օրում', '10 օրում', '7 օրում'], a: 0, reward: 2 },
+    { q: 'Մեղրի խտությունը մոտ 1.4 գ/սմ³ է։ Որքա՞ն է 10 սմ³ մեղրի մոտավոր զանգվածը։', opts: ['14 գ', '10 գ', '1.4 գ', '28 գ'], a: 0, reward: 3 },
+    { q: 'Եթե բջիջը լցված է 3/4-ով, ի՞նչ մասն է մնացել դատարկ։', opts: ['1/4 մասը', '3/4 մասը', '1/2 մասը', '2/4 մասը'], a: 0, reward: 2 },
+    { q: 'Քանի՞ քառորդ կա 2 ամբողջ միավորում։', opts: ['8 քառորդ', '4 քառորդ', '6 քառորդ', '2 քառորդ'], a: 0, reward: 2 },
+    { q: 'Նեկտարի 2/5 մասը վերածվել է մեղրի։ Ի՞նչ տոկոս է կազմում 2/5-ը։', opts: ['40%', '25%', '50%', '20%'], a: 0, reward: 3 },
+    { q: 'Եթե մեղրի քանակը 15 կաթիլից դարձել է 24 կաթիլ, քանի՞ կաթիլով է այն ավելացել։', opts: ['9 կաթիլով', '11 կաթիլով', '8 կաթիլով', '10 կաթիլով'], a: 0, reward: 2 },
+    { q: 'Մեղուն այցելել է 8 ծաղկի, որոնցից յուրաքանչյուրից վերցրել է 3 միավոր նեկտար, ապա ծախսել 4 միավոր։ Քանի՞ միավոր նեկտար է մնացել։', opts: ['20 միավոր', '24 միավոր', '16 միավոր', '28 միավոր'], a: 0, reward: 3 },
+    { q: 'Ո՞րն է 15-ի և 20-ի ամենափոքր ընդհանուր բազմապատիկը (ԱԲԲ)։', opts: ['60', '30', '45', '80'], a: 0, reward: 3 },
+    { q: 'Ո՞րն է 18-ի և 24-ի ամենամեծ ընդհանուր բաժանարարը (ԱՄԲ)։', opts: ['6', '12', '3', '8'], a: 0, reward: 3 },
+    { q: 'Եթե x + 14 = 32, ինչի՞ է հավասար x-ը։', opts: ['18', '46', '16', '22'], a: 0, reward: 2 },
+    { q: 'Եթե 3x = 45, ինչի՞ է հավասար x-ը։', opts: ['15', '12', '18', '135'], a: 0, reward: 2 },
+    { q: 'Եթե 60 / x = 12, ինչի՞ է հավասար x-ը։', opts: ['5', '6', '4', '10'], a: 0, reward: 2 },
+    { q: 'Ո՞ր թիվն է 3 անգամ մեծ 17-ից։', opts: ['51', '48', '54', '41'], a: 0, reward: 2 },
+    { q: 'Ո՞ր թիվն է 19-ով փոքր 60-ից։', opts: ['41', '39', '49', '42'], a: 0, reward: 2 },
+    { q: 'Քանի՞ վայրկյան կա 2 րոպեում։', opts: ['120 վայրկյան', '60 վայրկյան', '90 վայրկյան', '180 վայրկյան'], a: 0, reward: 2 },
+    { q: 'Քանի՞ վայրկյան կա կես րոպեում։', opts: ['30 վայրկյան', '15 վայրկյան', '45 վայրկյան', '60 վայրկյան'], a: 0, reward: 2 },
+    { q: 'Եթե բջիջների վերականգնման արժեքը բարձրացել է 1-ից մինչև 7 կաթիլ, քանի՞ անգամ է այն մեծացել։', opts: ['7 անգամ', '6 անգամ', '8 անգամ', '5 անգամ'], a: 0, reward: 2 },
+    { q: 'Կիսաքանդ բջջի վերականգնումը արժե 4 կաթիլ, իսկ քանդվածինը՝ 7։ Ո՞րն է դրանց տարբերությունը։', opts: ['3 կաթիլ', '4 կաթիլ', '2 կաթիլ', '11 կաթիլ'], a: 0, reward: 2 },
+    { q: 'Փեթակում կա 5 աշխատավոր մեղու։ Եթե յուրաքանչյուրը հավաքի 7 կաթիլ մեղր, քանի՞ կաթիլ կունենան միասին։', opts: ['35 կաթիլ', '25 կաթիլ', '30 կաթիլ', '40 կաթիլ'], a: 0, reward: 3 },
+    { q: 'Մեղուն հավաքել է 48 գ մեղր և այն լցրել 8 գրամանոց բջիջների մեջ։ Քանի՞ բջիջ է լցվել։', opts: ['6 բջիջ', '8 բջիջ', '5 բջիջ', '7 բջիջ'], a: 0, reward: 2 },
+    { q: 'Եթե մեկ բջիջ լցնելու համար պետք է 1 կաթիլ մեղր, քանի՞ կաթիլ պետք է 50 բջիջ լցնելու համար, եթե ոչ մեկը վնասված չէ։', opts: ['50 կաթիլ', '25 կաթիլ', '75 կաթիլ', '100 կաթիլ'], a: 0, reward: 2 },
+    { q: 'Տրամաբանական խնդիր․ եթե 3 մեղուն 3 րոպեում ուտում են 3 կաթիլ մեղր, քանի՞ րոպեում 6 մեղուն կուտեն 6 կաթիլ մեղր։', opts: ['3 րոպեում', '6 րոպեում', '1 րոպեում', '2 րոպեում'], a: 0, reward: 4 },
+    { q: 'Մեղուն թռել է դեպի ծաղիկը 12 րոպե, ապա վերադարձել փեթակ 18 րոպեում։ Ընդամենը քանի՞ րոպե է տևել թռիչքը։', opts: ['30 րոպե', '24 րոպե', '6 րոպե', '36 րոպե'], a: 0, reward: 2 },
+    { q: 'Եթե ամբողջ փեթակի 50 բջջից լցված է 35-ը, ի՞նչ տոկոսն է լցված։', opts: ['70%', '65%', '75%', '60%'], a: 0, reward: 3 },
+    { q: 'Քանի՞ աստիճանով է պտտվում կանոնավոր վեցանկյունն իր կենտրոնի շուրջ, որպեսզի համընկնի ինքն իր հետ (նվազագույն դրական անկյունը)։', opts: ['60°', '120°', '90°', '45°'], a: 0, reward: 3 }
+  ];
+
+  function createInitialCells() {
+    const cells = Array.from({ length: 50 }, (_, i) => ({
+      id: i + 1,
+      status: 'empty'
+    }));
+    [3, 14, 22, 37, 46].forEach(idx => { cells[idx].status = 'broken'; });
+    [7, 11, 19, 28, 33, 42].forEach(idx => { cells[idx].status = 'half'; });
+    return cells;
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) throw new Error('no save');
+      const s = JSON.parse(raw);
+      if (!Array.isArray(s.cells) || s.cells.length !== 50) throw new Error('bad cells');
+      return {
+        honey: Number(s.honey) || 0,
+        anger: Math.min(100, Math.max(0, Number(s.anger) || 0)),
+        bees: Math.min(5, Math.max(0, Number(s.bees) || 0)),
+        speedLevel: Math.min(3, Math.max(0, Number(s.speedLevel) || 0)),
+        seenIntro: Boolean(s.seenIntro),
+        cells: s.cells
+      };
+    } catch {
+      return {
+        honey: 0,
+        anger: 0,
+        bees: 0,
+        speedLevel: 0,
+        seenIntro: false,
+        cells: createInitialCells()
+      };
+    }
+  }
+
+  let state = loadState();
+  let currentQuestion = null;
+  let answeredCurrent = false;
+  let cutIndex = 0;
+
+  const INTERVALS = [120, 90, 60, 30];
+
+  function save() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    } catch {}
+  }
+
+  function getCellCost(status) {
+    if (status === 'broken') return 7;
+    if (status === 'half') return 4;
+    if (status === 'empty') return 1;
+    return 0;
+  }
+
+  function updateHUD() {
+    const filled = state.cells.filter(c => c.status === 'full').length;
+    document.getElementById('honeyPill').textContent = `🍯 Մեղր՝ ${state.honey} կաթիլ`;
+    document.getElementById('cellsPill').textContent = `⬡ Լցված՝ ${filled} / 50`;
+    document.getElementById('beesPill').textContent = `🐝 Մեղուներ՝ ${state.bees} / 5`;
+
+    document.getElementById('angerPct').textContent = `${state.anger}%`;
+    document.getElementById('angerFill').style.width = `${state.anger}%`;
+    const face = document.getElementById('beeFace');
+    face.textContent = state.anger >= 70 ? '🤬' : state.anger >= 35 ? '😠' : '🐝';
+    document.getElementById('calmBeeBtn').disabled = state.honey < 3 || state.anger === 0;
+
+    const sec = INTERVALS[state.speedLevel];
+    document.getElementById('workerTitle').textContent = `🐝 Փոքրիկ աշխատավոր մեղուներ՝ ${state.bees} / 5`;
+    document.getElementById('workerDesc').textContent = state.bees === 0
+      ? `Վարձիր փոքրիկ մեղուներ․ յուրաքանչյուրը բերում է 1 կաթիլ մեղր յուրաքանչյուր ${sec} վրկ-ում (մաքս․ 5 մեղու)։`
+      : `Այժմ ${state.bees} մեղու բերում են ${state.bees} կաթիլ մեղր յուրաքանչյուր ${sec} վրկ-ում։`;
+
+    const hireBtn = document.getElementById('hireBeeBtn');
+    const hireCost = 5 + state.bees * 3;
+    hireBtn.textContent = state.bees >= 5 ? 'Մաքս․ մեղուներ (5/5)' : `+ Վարձել մեղու (${hireCost} 🍯)`;
+    hireBtn.disabled = state.bees >= 5 || state.honey < hireCost;
+
+    const upgBtn = document.getElementById('upgradeBeeBtn');
+    const upgCost = 8 + state.speedLevel * 6;
+    upgBtn.textContent = state.speedLevel >= 3 ? 'Մաքս․ արագություն (30 վրկ)' : `⚡ Արագացնել մինչև ${INTERVALS[state.speedLevel + 1]}վրկ (${upgCost} 🍯)`;
+    upgBtn.disabled = state.speedLevel >= 3 || state.honey < upgCost || state.bees === 0;
+
+    const unfullCount = 50 - filled;
+    document.getElementById('fill1Btn').disabled = unfullCount === 0 || state.honey < 1;
+    document.getElementById('fill5Btn').disabled = unfullCount === 0 || state.honey < 1;
+    document.getElementById('fill10Btn').disabled = unfullCount === 0 || state.honey < 1;
+    document.getElementById('fillMaxBtn').disabled = unfullCount === 0 || state.honey < 1;
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('grid50');
+    grid.innerHTML = '';
+    state.cells.forEach((cell, index) => {
+      const el = document.createElement('div');
+      el.className = `cell ${cell.status}`;
+      if (cell.status === 'full') {
+        el.innerHTML = `<span>#${cell.id}</span><span>🍯</span>`;
+      } else if (cell.status === 'broken') {
+        el.innerHTML = `<span>#${cell.id}</span><span>💔 7🍯</span>`;
+      } else if (cell.status === 'half') {
+        el.innerHTML = `<span>#${cell.id}</span><span>🩹 4🍯</span>`;
+      } else {
+        el.innerHTML = `<span>#${cell.id}</span><span>⬡ 1🍯</span>`;
+      }
+      el.addEventListener('click', () => fillSingleCell(index));
+      grid.appendChild(el);
+    });
+  }
+
+  function fillSingleCell(index) {
+    const cell = state.cells[index];
+    const msg = document.getElementById('hiveMsg');
+    if (cell.status === 'full') {
+      msg.textContent = `#${cell.id} բջիջն արդեն լցված է մեղրով։`;
+      return;
+    }
+    const cost = getCellCost(cell.status);
+    if (state.honey < cost) {
+      msg.textContent = `Մեղրը չի բավականացնում․ #${cell.id} բջջի համար պետք է ${cost} 🍯 (ունես ${state.honey} 🍯)։`;
+      return;
+    }
+    state.honey -= cost;
+    cell.status = 'full';
+    save();
+    renderGrid();
+    updateHUD();
+    checkVictory();
+    msg.textContent = `#${cell.id} բջիջը վերականգնվեց և լցվեց ${cost} 🍯-ով։`;
+  }
+
+  function fillBatch(targetCount) {
+    const msg = document.getElementById('hiveMsg');
+    let filledNow = 0;
+    let spentHoney = 0;
+
+    const priority = { empty: 1, half: 2, broken: 3, full: 99 };
+    const indices = state.cells
+      .map((c, i) => ({ c, i }))
+      .filter(item => item.c.status !== 'full')
+      .sort((a, b) => priority[a.c.status] - priority[b.c.status]);
+
+    for (const item of indices) {
+      if (filledNow >= targetCount) break;
+      const cost = getCellCost(item.c.status);
+      if (state.honey >= cost) {
+        state.honey -= cost;
+        spentHoney += cost;
+        item.c.status = 'full';
+        filledNow++;
+      }
+    }
+
+    if (filledNow === 0) {
+      msg.textContent = 'Նույնիսկ մեկ բջիջ լցնելու համար բավարար մեղր չկա։ Պատասխանիր հարցերին։';
+      return;
+    }
+
+    save();
+    renderGrid();
+    updateHUD();
+    checkVictory();
+    msg.textContent = `Լցվեց ${filledNow} բջիջ (ծախսվեց ${spentHoney} 🍯)։`;
+  }
+
+  function checkVictory() {
+    const filled = state.cells.filter(c => c.status === 'full').length;
+    if (filled === 50) {
+      document.getElementById('hiveMsg').textContent = '🎉 Շնորհավորում ենք։ Լքված փեթակի բոլոր 50 բջիջները վերականգնված են և լցված ոսկեգույն մեղրով։';
+    }
+  }
+
+  let roundQuestions = [];
+  let roundIndex = 0;
+  let roundHoneyPool = 0;
+  let consecutiveErrors = 0;
+  let roundFinished = false;
+  let roundFailed = false;
+
+  function getRemainingCooldownSec() {
+    const until = Number(localStorage.getItem(COOLDOWN_KEY) || '0');
+    const diff = until - Date.now();
+    return diff > 0 ? Math.ceil(diff / 1000) : 0;
+  }
+
+  function startCooldown() {
+    try {
+      localStorage.setItem(COOLDOWN_KEY, String(Date.now() + COOLDOWN_MS));
+    } catch {}
+  }
+
+  function pickFiveRandomQuestions() {
+    const copy = [...QUESTIONS];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy.slice(0, ROUND_LENGTH);
+  }
+
+  function startNewRound() {
+    if (getRemainingCooldownSec() > 0) {
+      renderCooldownState(false);
+      return;
+    }
+    roundQuestions = pickFiveRandomQuestions();
+    roundIndex = 0;
+    roundHoneyPool = 0;
+    consecutiveErrors = 0;
+    roundFinished = false;
+    roundFailed = false;
+    document.getElementById('nextQBtn').style.display = 'none';
+    loadRoundQuestion();
+  }
+
+  function renderCooldownState(wasFailed) {
+    const leftSec = getRemainingCooldownSec();
+    const fb = document.getElementById('qFeedback');
+    const optsWrap = document.getElementById('qOptions');
+    const nextBtn = document.getElementById('nextQBtn');
+
+    document.getElementById('qMeta').textContent = 'Սպասման ժամանակ • 1 րոպե (60 վրկ)';
+    document.getElementById('qTitle').textContent = wasFailed
+      ? 'Դու երկու անգամ անընդմեջ սխալվեցիր և չստացար այս փուլի մեղրը։'
+      : 'Դու արդեն ավարտել ես 5 հարցի փուլը։ Հաջորդ փորձը հասանելի է 1 րոպե անց։';
+    optsWrap.innerHTML = '';
+    nextBtn.style.display = 'inline-block';
+
+    if (leftSec > 0) {
+      fb.style.color = '#f87171';
+      fb.textContent = `Կրկին փորձել կարող ես ${leftSec} վրկ հետո։`;
+      nextBtn.disabled = true;
+      nextBtn.textContent = `Սպասել ${leftSec} վրկ...`;
+    } else {
+      fb.style.color = '#4ade80';
+      fb.textContent = '1 րոպեն անցավ։ Կարող ես սկսել նոր 5 հարցից բաղկացած փուլ։';
+      nextBtn.disabled = false;
+      nextBtn.textContent = 'Սկսել նոր փուլ (5 հարց)';
+    }
+  }
+
+  function loadRoundQuestion() {
+    if (getRemainingCooldownSec() > 0) {
+      renderCooldownState(roundFailed);
+      return;
+    }
+
+    if (roundFailed) {
+      renderCooldownState(true);
+      return;
+    }
+
+    if (roundIndex >= ROUND_LENGTH) {
+      roundFinished = true;
+      state.honey += roundHoneyPool;
+      startCooldown();
+      save();
+      updateHUD();
+
+      const fb = document.getElementById('qFeedback');
+      const optsWrap = document.getElementById('qOptions');
+      const nextBtn = document.getElementById('nextQBtn');
+
+      document.getElementById('qMeta').textContent = 'Փուլն ավարտված է • 5 / 5 հարց';
+      document.getElementById('qTitle').textContent = `Հիանալի է։ Պատասխանեցիր բոլոր 5 հարցերին և ստացար +${roundHoneyPool} 🍯 կաթիլ մեղր։ Հաջորդ փորձը՝ 1 րոպե անց։`;
+      optsWrap.innerHTML = '';
+      fb.style.color = '#4ade80';
+      fb.textContent = `✓ Ստացվեց +${roundHoneyPool} 🍯 • Կրկին փորձել՝ 60 վրկ հետո։`;
+      nextBtn.style.display = 'inline-block';
+      nextBtn.disabled = true;
+      nextBtn.textContent = 'Սպասել 60 վրկ...';
+      return;
+    }
+
+    answeredCurrent = false;
+    currentQuestion = roundQuestions[roundIndex];
+    document.getElementById('qFeedback').textContent = `Անընդմեջ սխալներ՝ ${consecutiveErrors} / ${MAX_CONSECUTIVE_ERRORS}`;
+    document.getElementById('qFeedback').style.color = 'var(--muted)';
+    document.getElementById('qMeta').textContent = `Հարց ${roundIndex + 1} / ${ROUND_LENGTH} • Ընդամենը հասանելի հարցեր՝ ${QUESTIONS.length} • Պարգև՝ +${currentQuestion.reward} 🍯`;
+    document.getElementById('qTitle').textContent = currentQuestion.q;
+
+    const nextBtn = document.getElementById('nextQBtn');
+    nextBtn.style.display = 'none';
+    nextBtn.disabled = false;
+
+    const optsWrap = document.getElementById('qOptions');
+    optsWrap.innerHTML = '';
+
+    const indexed = currentQuestion.opts.map((text, idx) => ({ text, isCorrect: idx === currentQuestion.a }));
+    indexed.sort(() => Math.random() - 0.5);
+
+    indexed.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn';
+      btn.textContent = opt.text;
+      btn.addEventListener('click', () => {
+        if (answeredCurrent || getRemainingCooldownSec() > 0) return;
+        answeredCurrent = true;
+        document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+
+        const fb = document.getElementById('qFeedback');
+        if (opt.isCorrect) {
+          consecutiveErrors = 0;
+          roundHoneyPool += currentQuestion.reward;
+          state.anger = Math.max(0, state.anger - 10);
+          fb.style.color = '#4ade80';
+          fb.textContent = `✓ Ճիշտ է։ Փուլի մեղրը՝ +${roundHoneyPool} 🍯`;
+          roundIndex += 1;
+          nextBtn.style.display = 'inline-block';
+          nextBtn.textContent = roundIndex >= ROUND_LENGTH ? 'Ստանալ մեղրը →' : 'Հաջորդ հարցը →';
+        } else {
+          consecutiveErrors += 1;
+          state.anger = Math.min(100, state.anger + 25);
+          if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
+            roundFailed = true;
+            roundHoneyPool = 0;
+            startCooldown();
+            fb.style.color = '#f87171';
+            fb.textContent = '✗ 2 անընդմեջ սխալ։ Փուլն ավարտվեց առանց մեղրի։ Կրկին փորձել՝ 60 վրկ անց։';
+            save();
+            updateHUD();
+            setTimeout(() => renderCooldownState(true), 650);
+            return;
+          }
+          fb.style.color = '#f87171';
+          fb.textContent = `✗ Սխալ է (${consecutiveErrors}/${MAX_CONSECUTIVE_ERRORS} անընդմեջ)։ Եվս մեկ անընդմեջ սխալը կփակի փուլը։`;
+          roundIndex += 1;
+          nextBtn.style.display = 'inline-block';
+          nextBtn.textContent = roundIndex >= ROUND_LENGTH ? 'Ավարտել փուլը →' : 'Հաջորդ հարցը →';
+        }
+        save();
+        updateHUD();
+      });
+      optsWrap.appendChild(btn);
+    });
+  }
+
+  setInterval(() => {
+    const left = getRemainingCooldownSec();
+    if (roundFailed || roundFinished || left > 0) {
+      if (left > 0) {
+        renderCooldownState(roundFailed);
+      } else {
+        roundFailed = false;
+        roundFinished = false;
+        renderCooldownState(false);
+      }
+    }
+  }, 1000);
+
+  let tickAccumulator = 0;
+  setInterval(() => {
+    if (state.bees <= 0) {
+      tickAccumulator = 0;
+      return;
+    }
+    tickAccumulator += 1;
+    const neededSec = INTERVALS[state.speedLevel];
+    if (tickAccumulator >= neededSec) {
+      tickAccumulator = 0;
+      state.honey += state.bees;
+      save();
+      updateHUD();
+      document.getElementById('hiveMsg').textContent = `🐝 Աշխատավոր մեղուները բերեցին +${state.bees} 🍯։`;
+    }
+  }, 1000);
+
+  function switchTab(tab) {
+    const isQuest = tab === 'quest';
+    document.getElementById('tabQuestBtn').classList.toggle('active', isQuest);
+    document.getElementById('tabHiveBtn').classList.toggle('active', !isQuest);
+    document.getElementById('panelQuest').classList.toggle('active', isQuest);
+    document.getElementById('panelHive').classList.toggle('active', !isQuest);
+    if (!isQuest) {
+      renderGrid();
+      updateHUD();
+    }
+  }
+
+  function openCutscene() {
+    cutIndex = 0;
+    renderCutsceneStep();
+    document.getElementById('cutsceneOverlay').classList.add('visible');
+  }
+
+  function renderCutsceneStep() {
+    const step = CUTSCENE[cutIndex];
+    document.getElementById('cutStep').textContent = `Տեսարան ${cutIndex + 1} / ${CUTSCENE.length}`;
+    document.getElementById('cutEmoji').textContent = step.emoji;
+    document.getElementById('cutText').textContent = step.text;
+    document.getElementById('nextCutBtn').textContent = cutIndex === CUTSCENE.length - 1 ? 'Դեպի փեթակ →' : 'Առաջ →';
+  }
+
+  function closeCutscene() {
+    state.seenIntro = true;
+    save();
+    document.getElementById('cutsceneOverlay').classList.remove('visible');
+    document.getElementById('startScreen').classList.add('hidden');
+  }
+
+  document.getElementById('playBtn').addEventListener('click', () => {
+    document.getElementById('startScreen').classList.add('hidden');
+    if (!state.seenIntro) {
+      openCutscene();
+    }
+  });
+
+  document.getElementById('watchIntroBtn').addEventListener('click', openCutscene);
+
+  document.getElementById('nextCutBtn').addEventListener('click', () => {
+    if (cutIndex < CUTSCENE.length - 1) {
+      cutIndex++;
+      renderCutsceneStep();
+    } else {
+      closeCutscene();
+    }
+  });
+
+  document.getElementById('skipCutBtn').addEventListener('click', closeCutscene);
+
+  document.getElementById('tabQuestBtn').addEventListener('click', () => switchTab('quest'));
+  document.getElementById('tabHiveBtn').addEventListener('click', () => switchTab('hive'));
+  document.getElementById('nextQBtn').addEventListener('click', () => {
+    if (roundFinished || roundFailed || getRemainingCooldownSec() > 0) {
+      startNewRound();
+    } else {
+      loadRoundQuestion();
+    }
+  });
+
+  document.getElementById('calmBeeBtn').addEventListener('click', () => {
+    if (state.honey < 3 || state.anger === 0) return;
+    state.honey -= 3;
+    state.anger = Math.max(0, state.anger - 30);
+    save();
+    updateHUD();
+  });
+
+  document.getElementById('hireBeeBtn').addEventListener('click', () => {
+    const cost = 5 + state.bees * 3;
+    if (state.bees >= 5 || state.honey < cost) return;
+    state.honey -= cost;
+    state.bees += 1;
+    save();
+    updateHUD();
+    document.getElementById('hiveMsg').textContent = `Վարձվեց փոքրիկ աշխատավոր մեղու (${state.bees}/5)։`;
+  });
+
+  document.getElementById('upgradeBeeBtn').addEventListener('click', () => {
+    const cost = 8 + state.speedLevel * 6;
+    if (state.speedLevel >= 3 || state.honey < cost || state.bees === 0) return;
+    state.honey -= cost;
+    state.speedLevel += 1;
+    tickAccumulator = 0;
+    save();
+    updateHUD();
+    document.getElementById('hiveMsg').textContent = `Մեղուների արագությունը բարելավվեց․ այժմ 1 կաթիլ յուրաքանչյուր ${INTERVALS[state.speedLevel]} վրկ-ում։`;
+  });
+
+  document.getElementById('fill1Btn').addEventListener('click', () => fillBatch(1));
+  document.getElementById('fill5Btn').addEventListener('click', () => fillBatch(5));
+  document.getElementById('fill10Btn').addEventListener('click', () => fillBatch(10));
+  document.getElementById('fillMaxBtn').addEventListener('click', () => fillBatch(50));
+
+  document.getElementById('resetGameBtn').addEventListener('click', () => {
+    state = {
+      honey: 0,
+      anger: 0,
+      bees: 0,
+      speedLevel: 0,
+      seenIntro: true,
+      cells: createInitialCells()
+    };
+    tickAccumulator = 0;
+    save();
+    renderGrid();
+    updateHUD();
+    document.getElementById('hiveMsg').textContent = 'Փեթակի առաջընթացը զրոյացվեց։';
+  });
+
+  startNewRound();
+  renderGrid();
+  updateHUD();
+</script>
+</body>
+</html>
